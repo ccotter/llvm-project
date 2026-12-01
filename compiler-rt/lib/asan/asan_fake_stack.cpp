@@ -378,8 +378,9 @@ SANITIZER_INTERFACE_ATTRIBUTE
 void __asan_allocas_unpoison(uptr top, uptr bottom) {
   if ((!top) || (top > bottom))
     return;
-  REAL(memset)(reinterpret_cast<void*>(MemToShadow(top)), 0,
-               (bottom - top) / ASAN_SHADOW_GRANULARITY);
+  uptr granule_top = RoundDownTo(top, ASAN_SHADOW_GRANULARITY);
+  REAL(memset)(reinterpret_cast<void*>(MemToShadow(granule_top)), 0,
+               (bottom - granule_top) / ASAN_SHADOW_GRANULARITY);
 }
 
 SANITIZER_INTERFACE_ATTRIBUTE
